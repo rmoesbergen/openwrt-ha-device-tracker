@@ -229,9 +229,15 @@ class PresenceDetector(Thread):
                 body = Settings.deep_merge(body, self._settings.params[device])
                 if "name" not in body["device"]:
                     body["device"]["name"] = body["name"]
-            # Register the device in HA
+            # Register the device in HA. Retained, like the state: without
+            # it HA only knows the entity while we're running and has to wait
+            # for the device to reconnect after an HA restart, so devices that
+            # are away show as unavailable (#84, same fix as the shell
+            # version's #83).
             ok &= self._publish(
-                f"homeassistant/device_tracker/{device_slug}/config", json.dumps(body)
+                f"homeassistant/device_tracker/{device_slug}/config",
+                json.dumps(body),
+                retain=True,
             )
         # Set the state of the device
         state = {
