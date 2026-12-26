@@ -105,11 +105,15 @@ endef
 
 Package/presence-detector-sh/conffiles = $(Package/presence-detector/conffiles)
 
+# init.d/presence-detector defaults to the README's manual-install path
+# (/etc/config/presence-detector.py); point it at the packaged program.
 define Package/presence-detector/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/presence-detector.py $(1)/usr/bin/presence-detector.py
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/init.d/presence-detector $(1)/etc/init.d/presence-detector
+	$(SED) 's,^PROG=.*,PROG=/usr/bin/presence-detector.py,' \
+		$(1)/etc/init.d/presence-detector
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/presence-detector.settings.json.example \
 		$(1)/etc/config/presence-detector.settings.json
